@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -17,10 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Chromium
+      - name: Check Chrome and install Playwright
         run: |
           python -m pip install playwright==1.56.0
-          python -m playwright install --with-deps chromium
+          google-chrome --version
       - name: Play all four games at desktop and phone widths
         run: |
           python -m http.server 8080 --bind 127.0.0.1 &
@@ -33,7 +33,7 @@ jobs:
           shots = Path('screenshots')
           shots.mkdir(exist_ok=True)
           with sync_playwright() as api:
-              browser = api.chromium.launch()
+              browser = api.chromium.launch(channel='chrome')
               for width, height in [(1440, 960), (390, 844)]:
                   page = browser.new_page(viewport=dict(width=width, height=height))
                   page.set_default_timeout(5000)
