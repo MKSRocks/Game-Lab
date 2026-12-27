@@ -1,4 +1,13 @@
 # MKS Game Lab
+
+[**Open the browser arcade**](https://mksrocks.github.io/Game-Lab/) · [The Last Crossing](https://mksrocks.github.io/Game-Lab/crossing.html) · [Ember Vault](https://mksrocks.github.io/Game-Lab/vault.html) · [Neon Relay](https://mksrocks.github.io/Game-Lab/relay.html) · [Orbit Switch](https://mksrocks.github.io/Game-Lab/orbit.html)
+
+### Ember Vault · pathfinding replay
+
+<img src="route.gif" width="280" alt="Solver collecting three crystals and reaching the gate">
+
+Seed 1 takes 182 moves with this strategy. Each move uses breadth-first search to find the nearest crystal, then the exit. This minimizes the distance to the next target, though another pickup order may shorten the whole trip. Run `python replay.py` with Node.js and Pillow installed to regenerate the animation from [the game logic](maze.js).
+
 [![Regression checks](https://github.com/MKSRocks/Game-Lab/actions/workflows/checks.yml/badge.svg)](https://github.com/MKSRocks/Game-Lab/actions/workflows/checks.yml)
 
 **Can a translated line break a game?** A translator replaces a key count with a fixed sentence. It reads naturally, but the player can no longer tell whether to find one key or ten. The first example below catches that regression before import.
