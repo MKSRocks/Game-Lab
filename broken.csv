@@ -1,0 +1,5 @@
+id,ja,en,limit
+gate,鍵が{count}個必要です,Keys required,24
+save,<b>セーブ</b>,<b>Save,6
+train,終電です,Last train,8
+train,次の駅,次の駅,12
