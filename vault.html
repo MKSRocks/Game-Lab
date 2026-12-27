@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ember Vault</title>
+<style>
+body{margin:auto;max-width:540px;padding:4vh 16px;background:#160e19;color:#ffdfb1;font:16px system-ui}
+h1{font: bold 42px Georgia;margin:12px 0}small,output{font:bold 14px monospace;letter-spacing:2px;color:#ff9867}
+canvas{width:100%;max-width:65vh;display:block;margin:15px auto;touch-action:none;border:1px solid #79453c}
+button{padding:13px 4%;background:#432736;color:inherit;border:1px solid #96554d;font:bold 18px monospace;cursor:pointer;border-radius:8px;touch-action:manipulation}nav{display:flex;justify-content:space-between}
+</style>
+<small>MKS / DUNGEON LAB</small><h1>Ember Vault</h1>
+<p>Collect three embers, then reach the teal gate. Swipe or use arrow keys.</p>
+<output id="status"></output>
+<canvas width="525" height="525" aria-label="Maze with a white explorer, three fire crystals and an exit"></canvas>
+<nav><button>←</button><button>↑</button><button>↓</button><button>→</button><button>Hint</button><button>New</button></nav>
+<script src="maze.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let seed=1,game,hint;
+function tile(i,color,size,diamond=false){
+ ctx.save();ctx.translate(i%21*25+12.5,Math.floor(i/21)*25+12.5);
+ if(diamond)ctx.rotate(Math.PI/4);
+ ctx.fillStyle=color;ctx.fillRect(-size/2,-size/2,size,size);ctx.restore();
+}
+function draw(){
+ ctx.fillStyle='#241422';ctx.fillRect(0,0,525,525);
+ for(let i=0;i<441;i++)tile(i,game.open.has(i)?'#563244':'#311c2b',game.open.has(i)?25:21);
+ tile(game.exit,'#46debd',21);tile(game.exit,'#162531',13);
+ for(let i of game.keys){ctx.shadowColor='#ff7032';ctx.shadowBlur=18;tile(i,'#ffb047',14,true);tile(i,'#fff0a1',6,true);ctx.shadowBlur=0}
+ if(hint!==null)tile(hint,'#94bfff',9);
+ tile(game.pos,'#fff9eb',16);tile(game.pos,'#342139',6);
+ document.querySelector('output').textContent=game.won?'VAULT OPEN • NEW TO CONTINUE':'VAULT '+(seed-1)+' / '+(3-game.keys.size)+' OF 3 / '+game.steps+' STEPS';
+}
+function action(n){
+ hint=null;
+ if(n===5||!game)game=maze(seed++);
+ else if(n===4&&!game.won)hint=game.path()[0];
+ else if(n<4)game.move([-1,-21,21,1][n]);
+ draw();
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>action(i));
+onkeydown=e=>{let i=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight','h','n'].indexOf(e.key);if(i>=0){e.preventDefault();action(i)}};
+let start;
+canvas.onpointerdown=e=>{start=e;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerup=e=>{if(!start)return;let x=e.clientX-start.clientX,y=e.clientY-start.clientY;start=null;if(Math.max(Math.abs(x),Math.abs(y))>10)action(Math.abs(x)>Math.abs(y)?(x<0?0:3):(y<0?1:2))};
+action(5);
+</script></html>
